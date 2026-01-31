@@ -1,0 +1,12 @@
+tunnel: 1f2b365b-3d1c-42cb-9305-7c0fccfc86cd
+credentials-file: C:\Users\alsth\.cloudflared\1f2b365b-3d1c-42cb-9305-7c0fccfc86cd.json
+
+ingress:
+  # API ONLY - The tunnel connects the Cloudflare Frontend to your Local Backend
+  - hostname: api.alsonstha.com.np
+    service: https://onemorebite.onrender.com
+    originRequest:
+      noTLSVerify: false
+  
+  # Catch-all
+  - service: http_status:404

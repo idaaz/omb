@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Panel &mdash; One More Bite</title>
+
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="OMB Admin">
+    <link rel="manifest" href="admin-manifest.json">
+    <link rel="icon" type="image/png" href="assets/icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/css_updates.css">
+</head>
+
+<body>
+    <div id="admin-app">
+        <!-- Login Screen -->
+        <div id="login-screen" class="screen">
+            <div class="login-card">
+                <div class="login-header">
+                    <div class="icon">🍽️</div>
+                    <h1>Admin Login</h1>
+                    <p>Sign in to manage orders and menu</p>
+                </div>
+
+                <form id="login-form">
+                    <div class="form-group">
+                        <label>Select Outlet <small style="color: #64748b;">(Super-admins can skip)</small></label>
+                        <select id="login-outlet-select" class="form-input" required
+                            style="width: 100%; padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 1rem; appearance: auto;">
+                            <option value="">Choose your outlet...</option>
+                            <option value="00000000-0000-0000-0000-000000000000">Canteen</option>
+                            <option value="11111111-1111-1111-1111-111111111111">Coffee Station</option>
+                            <option value="22222222-2222-2222-2222-222222222222">Momo</option>
+                            <option value="33333333-3333-3333-3333-333333333333">Kumari</option>
+                            <option value="44444444-4444-4444-4444-444444444444">Chautari</option>
+                            <option value="099eb55d-23c2-485b-bdc2-dad2dc7784db">Brit</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email / ID</label>
+                        <input type="email" id="admin-email" placeholder="admin@example.com" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="admin-password" placeholder="Password" required />
+                    </div>
+
+                    <div id="login-error" class="error-message"></div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="login-btn" aria-label="Sign in">Sign
+                            In</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboard" class="screen" style="display: none;">
+            <div class="admin-layout">
+                <aside class="admin-sidebar">
+                    <div class="sidebar-header">
+                        <div class="logo">🍽️</div>
+                        <h2>Admin</h2>
+                    </div>
+                    <nav class="sidebar-nav">
+                        <button class="nav-item active" data-tab="overview" id="btn-tab-overview">
+                            <span class="icon">📊</span> Overview
+                        </button>
+                        <button class="nav-item" data-tab="live-orders" id="btn-tab-live">
+                            <span class="icon">🔔</span> Live Orders
+                        </button>
+                        <button class="nav-item" data-tab="history" id="btn-tab-history">
+                            <span class="icon">📜</span> Order History
+                        </button>
+                        <button class="nav-item" data-tab="menu" id="btn-tab-menu">
+                            <span class="icon">🍕</span> Manage Menu
+                        </button>
+                        <button class="nav-item" data-tab="wallet" id="btn-tab-wallet">
+                            <span class="icon">💳</span> Wallet Management
+                        </button>
+                    </nav>
+                    <div class="sidebar-footer">
+                        <button class="btn btn-ghost" id="logout-btn">🚪 Logout</button>
+                    </div>
+                </aside>
+
+                <main class="admin-main">
+                    <header class="admin-header">
+                        <h1 id="current-tab-title">Overview</h1>
+                        <div style="display: flex; gap: 12px; align-items: center;">
+                            <div class="outlet-info">
+                                <span id="admin-outlet-name"
+                                    style="font-weight: 600; color: #4f46e5; background: #f5f3ff; padding: 6px 12px; border-radius: 8px; font-size: 0.9rem;">
+                                    Loading...
+                                </span>
+                            </div>
+                            <div id="admin-status" class="status-indicator">
+                                <span class="dot"></span> Online
+                            </div>
+                        </div>
+                    </header>
+
+                    <div id="error-message" class="error-message"></div>
+
+                    <!-- Section: Overview -->
+                    <section id="admin-section-overview" class="admin-section">
+                        <div class="stats-grid">
+                            <div class="stats-card">
+                                <h3>Total Orders</h3>
+                                <div class="value" id="stats-total-orders">0</div>
+                                <div class="sub">Overall history</div>
+                            </div>
+                            <div class="stats-card pending">
+                                <h3>Pending</h3>
+                                <div class="value" id="stats-pending-orders">0</div>
+                                <div class="sub">Needs confirmation</div>
+                            </div>
+                            <div class="stats-card confirmed" style="border-left: 4px solid #3b82f6;">
+                                <h3>Confirmed</h3>
+                                <div class="value" id="stats-confirmed-orders" style="color: #3b82f6;">0</div>
+                                <div class="sub">Waiting to prepare</div>
+                            </div>
+                            <div class="stats-card preparing" style="border-left: 4px solid #f59e0b;">
+                                <h3>Preparing</h3>
+                                <div class="value" id="stats-preparing-orders" style="color: #f59e0b;">0</div>
+                                <div class="sub">Current in kitchen</div>
+                            </div>
+                            <div class="stats-card ready" style="border-left: 4px solid #10b981;">
+                                <h3>Ready</h3>
+                                <div class="value" id="stats-ready-orders" style="color: #10b981;">0</div>
+                                <div class="sub">Waiting for pickup</div>
+                            </div>
+                            <div class="stats-card revenue">
+                                <h3>Today's Revenue</h3>
+                                <div class="value" id="stats-revenue">Rs. 0</div>
+                                <div class="sub">Payment received</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Section: Live Orders -->
+                    <section id="admin-section-live-orders" class="admin-section" style="display: none;">
+                        <div class="category-header" style="margin-bottom: 20px;">
+                            <div class="search-container">
+                                <div class="search-icon-wrapper">🔍</div>
+                                <input type="text" id="admin-live-search" placeholder="Search by Order ID...">
+                            </div>
+                        </div>
+                        <div id="admin-live-orders-list" class="order-grid"></div>
+                    </section>
+
+                    <!-- Section: Order History -->
+                    <section id="admin-section-history" class="admin-section" style="display: none;">
+                        <div class="category-header" style="margin-bottom: 20px;">
+                            <div class="search-container">
+                                <div class="search-icon-wrapper">🔍</div>
+                                <input type="text" id="admin-history-search" placeholder="Search by Order ID...">
+                            </div>
+                        </div>
+                        <div id="admin-history-list" class="order-grid"></div>
+                    </section>
+
+                    <!-- Section: Menu Management -->
+                    <section id="admin-section-menu" class="admin-section" style="display: none;">
+                        <div class="category-header">
+                            <div class="search-container">
+                                <div class="search-icon-wrapper">🔍</div>
+                                <input type="text" id="admin-search-input" placeholder="Search menu items...">
+                            </div>
+                        </div>
+                        <div id="food-grid" class="food-grid"></div>
+                    </section>
+
+                    <!-- Section: Wallet Management -->
+                    <section id="admin-section-wallet" class="admin-section" style="display: none;">
+                        <div class="card"
+                            style="max-width: 500px; margin: 0 auto; padding: 24px; background: white; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+                            <h2 style="margin-bottom: 20px; color: #1e293b;">Top-up Student Wallet</h2>
+                            <form id="wallet-topup-form">
+                                <div class="form-group" style="margin-bottom: 16px;">
+                                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">Student ID /
+                                        Username</label>
+                                    <input type="text" id="topup-user-id" class="form-input"
+                                        placeholder="Enter Student ID (e.g. 2024-OMB-10)" required
+                                        style="width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px;">
+                                    <small style="color: #64748b;">(Use the ID the student uses to login)</small>
+                                </div>
+                                <div class="form-group" style="margin-bottom: 16px;">
+                                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">Amount
+                                        (Rs.)</label>
+                                    <input type="number" id="topup-amount" class="form-input" placeholder="Enter amount"
+                                        required
+                                        style="width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px;">
+                                </div>
+                                <button type="submit" class="btn btn-primary"
+                                    style="width: 100%; padding: 14px; border-radius: 8px; font-weight: 700; background: #4f46e5; color: white; border: none; cursor: pointer;">
+                                    Confirm Top-up 💰
+                                </button>
+                            </form>
+                            <div id="topup-result"
+                                style="margin-top: 16px; padding: 12px; border-radius: 8px; display: none;"></div>
+                        </div>
+
+                        <div class="card"
+                            style="max-width: 500px; margin: 24px auto 0; padding: 24px; background: white; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+                            <h2 style="margin-bottom: 20px; color: #1e293b;">Assign NFC Card 💳</h2>
+                            <form id="assign-card-form">
+                                <div class="form-group" style="margin-bottom: 16px;">
+                                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">Student ID /
+                                        Username</label>
+                                    <input type="text" id="assign-user-id" class="form-input"
+                                        placeholder="Enter Student ID" required
+                                        style="width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px;">
+                                </div>
+                                <div class="form-group" style="margin-bottom: 16px;">
+                                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">Card ID</label>
+                                    <div style="display: flex; gap: 8px;">
+                                        <input type="text" id="assign-card-id" class="form-input"
+                                            placeholder="Scan or Type Card ID" required
+                                            style="flex: 1; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px;">
+                                        <button type="button" id="scan-assign-btn"
+                                            style="padding: 0 16px; background: #6366f1; color: white; border: none; border-radius: 8px; cursor: pointer;">
+                                            Scan
+                                        </button>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary"
+                                    style="width: 100%; padding: 14px; border-radius: 8px; font-weight: 700; background: #0f172a; color: white; border: none; cursor: pointer;">
+                                    Link Card 🔗
+                                </button>
+                            </form>
+                            <div id="assign-result"
+                                style="margin-top: 16px; padding: 12px; border-radius: 8px; display: none;"></div>
+                        </div>
+                    </section>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Service Worker Registration for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(reg => console.log('Service Worker registered for admin'))
+                    .catch(err => console.log('SW registration failed:', err));
+            });
+        }
+
+        // PWA Install Prompt
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+
+            // Show install banner after login
+            const showInstallBanner = () => {
+                const dashboard = document.getElementById('dashboard');
+                if (dashboard && dashboard.style.display !== 'none' && deferredPrompt) {
+                    const banner = document.createElement('div');
+                    banner.id = 'pwa-install-banner';
+                    banner.style.cssText = 'position: fixed; top: 20px; right: 20px; background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); color: white; padding: 16px 24px; border-radius: 12px; box-shadow: 0 8px 24px rgba(79, 70, 229, 0.4); z-index: 9999; max-width: 320px; animation: slideIn 0.3s ease-out;';
+                    banner.innerHTML = `
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="font-size: 28px;">📱</div>
+                            <div style="flex: 1;">
+                                <div style="font-weight: 700; margin-bottom: 4px;">Install Admin App</div>
+                                <div style="font-size: 0.85rem; opacity: 0.9;">Use it like desktop software</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 8px; margin-top: 12px;">
+                            <button id="install-btn" style="flex: 1; background: white; color: #4f46e5; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer;">Install</button>
+                            <button id="dismiss-btn" style="background: transparent; color: white; border: 1px solid rgba(255,255,255,0.3); padding: 8px 16px; border-radius: 8px; cursor: pointer;">Later</button>
+                        </div>
+                    `;
+                    document.body.appendChild(banner);
+
+                    document.getElementById('install-btn').addEventListener('click', async () => {
+                        deferredPrompt.prompt();
+                        const { outcome } = await deferredPrompt.userChoice;
+                        console.log(`User response: ${outcome}`);
+                        deferredPrompt = null;
+                        banner.remove();
+                    });
+
+                    document.getElementById('dismiss-btn').addEventListener('click', () => {
+                        banner.remove();
+                    });
+                }
+            };
+
+            // Show banner 2 seconds after dashboard appears
+            setTimeout(showInstallBanner, 2000);
+        });
+
+        // Add slideIn animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(400px); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script type="module" src="js/app.js"></script>
+</body>
+
+</html>
